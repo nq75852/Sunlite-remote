@@ -208,28 +208,39 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
-      - name: Install Flutter
-        id: flutter
-        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225
-        with:
-          channel: "stable"
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          architecture: x64
+      - name: Install Flutter (direct official SDK)
+        shell: pwsh
+        run: |
+          $ver = "${{ env.FLUTTER_VERSION }}"
+          $url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_${ver}-stable.zip"
+          Write-Host "Downloading Flutter $ver from $url ..."
+          curl.exe -fsSL -o flutter.zip "$url"
+          if (Get-Command 7z -ErrorAction SilentlyContinue) {
+            7z x -y flutter.zip -oC:\ | Out-Null
+          } else {
+            Expand-Archive -Path flutter.zip -DestinationPath C:\ -Force
+          }
+          Remove-Item -Force flutter.zip
+          if (-not (Test-Path "C:\flutter\bin\flutter.bat")) {
+            throw "Flutter installation failed: C:\flutter\bin\flutter.bat not found"
+          }
+          git config --global --add safe.directory '*'
+          "C:\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "C:\flutter\bin\cache\dart-sdk\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "FLUTTER_ROOT=C:\flutter" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & "C:\flutter\bin\flutter.bat" --version
 
       - name: Replace Flutter engine with RustDesk custom engine
         shell: pwsh
         run: |
           flutter doctor -v
           flutter precache --windows
-          $flutterBin = (Get-Command flutter).Source
-          $flutterRoot = (Get-Item $flutterBin).Directory.Parent.FullName
-          $engineDir = Join-Path $flutterRoot "bin\cache\artifacts\engine\windows-x64-release"
-          Write-Host "Detected Flutter root: $flutterRoot"
+          $engineDir = "C:\flutter\bin\cache\artifacts\engine\windows-x64-release"
           Write-Host "Target engine dir: $engineDir"
           if (-not (Test-Path $engineDir)) {
             throw "Expected Flutter engine directory not found: $engineDir"
           }
-          Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
+          curl.exe -fsSL -o windows-x64-release.zip https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip
           $actualHash = (Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash
           Write-Host "Downloaded windows-x64-release.zip SHA256: $actualHash"
           if ($actualHash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') {
@@ -243,9 +254,8 @@ jobs:
       - name: Patch Flutter dropdown filter
         shell: bash
         run: |
-          FLUTTER_DIR=$(dirname $(dirname $(which flutter)))
-          cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff "$FLUTTER_DIR"
-          cd "$FLUTTER_DIR"
+          cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff /c/flutter/
+          cd /c/flutter
           git apply flutter_3.24.4_dropdown_menu_enableFilter.diff || true
 
       - name: Get Flutter packages
