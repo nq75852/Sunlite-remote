@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="sunlite-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFA726"/>
+      <stop offset="55%" stop-color="#FF6D2C"/>
+      <stop offset="100%" stop-color="#E53935"/>
+    </linearGradient>
+    <linearGradient id="sunlite-glow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="56" ry="56" fill="url(#sunlite-bg)"/>
+  <rect x="12" y="12" width="232" height="116" rx="56" ry="56" fill="url(#sunlite-glow)"/>
+  <!-- Radiant sun rays (8 petals) -->
+  <g stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.95">
+    <line x1="128" y1="42" x2="128" y2="62"/>
+    <line x1="128" y1="194" x2="128" y2="214"/>
+    <line x1="42" y1="128" x2="62" y2="128"/>
+    <line x1="194" y1="128" x2="214" y2="128"/>
+    <line x1="67" y1="67" x2="81" y2="81"/>
+    <line x1="175" y1="175" x2="189" y2="189"/>
+    <line x1="189" y1="67" x2="175" y2="81"/>
+    <line x1="81" y1="175" x2="67" y2="189"/>
+  </g>
+  <!-- Central ring (sun core + connection link) -->
+  <circle cx="128" cy="128" r="46" fill="none" stroke="#FFFFFF" stroke-width="16"/>
+  <!-- Inner core dot -->
+  <circle cx="128" cy="128" r="16" fill="#FFFFFF"/>
+</svg>
