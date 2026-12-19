@@ -210,28 +210,33 @@ jobs:
 
       - name: Install Flutter
         id: flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225
         with:
           channel: "stable"
           flutter-version: ${{ env.FLUTTER_VERSION }}
           architecture: x64
-          cache: true
 
       - name: Replace Flutter engine with RustDesk custom engine
         shell: pwsh
         run: |
           flutter doctor -v
           flutter precache --windows
+          $flutterBin = (Get-Command flutter).Source
+          $flutterRoot = (Get-Item $flutterBin).Directory.Parent.FullName
+          $engineDir = Join-Path $flutterRoot "bin\cache\artifacts\engine\windows-x64-release"
+          Write-Host "Detected Flutter root: $flutterRoot"
+          Write-Host "Target engine dir: $engineDir"
+          if (-not (Test-Path $engineDir)) {
+            throw "Expected Flutter engine directory not found: $engineDir"
+          }
           Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
-          if ((Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') {
-            throw 'windows-x64-release.zip: SHA-256 mismatch'
+          $actualHash = (Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash
+          Write-Host "Downloaded windows-x64-release.zip SHA256: $actualHash"
+          if ($actualHash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') {
+            throw "windows-x64-release.zip: SHA-256 mismatch (got $actualHash)"
           }
           Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release -Force
-          $flutterRoot = "${{ steps.flutter.outputs['CACHE-PATH'] }}"
-          if ([string]::IsNullOrWhiteSpace($flutterRoot)) {
-            $flutterRoot = "C:/hostedtoolcache/windows/flutter/stable-${{ env.FLUTTER_VERSION }}-x64"
-          }
-          Move-Item -Force windows-x64-release/* "$flutterRoot/bin/cache/artifacts/engine/windows-x64-release/"
+          Copy-Item -Path "windows-x64-release\*" -Destination $engineDir -Recurse -Force
           Remove-Item -Force windows-x64-release.zip
           Remove-Item -Recurse -Force windows-x64-release
 
@@ -259,6 +264,7 @@ jobs:
         with:
           vcpkgDirectory: C:\vcpkg
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          doNotCache: true
 
       - name: Install vcpkg dependencies
         shell: bash
