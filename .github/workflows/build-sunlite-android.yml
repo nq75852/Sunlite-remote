@@ -147,7 +147,7 @@ jobs:
         include: ${{ fromJSON(inputs.target_abi == 'all' && '[{"target":"aarch64-linux-android","abi":"arm64-v8a","flutter_platform":"android-arm64","ndk_script":"./flutter/ndk_arm64.sh","cpp_arch":"aarch64-linux-android"},{"target":"armv7-linux-androideabi","abi":"armeabi-v7a","flutter_platform":"android-arm","ndk_script":"./flutter/ndk_arm.sh","cpp_arch":"arm-linux-androideabi"}]' || '[{"target":"aarch64-linux-android","abi":"arm64-v8a","flutter_platform":"android-arm64","ndk_script":"./flutter/ndk_arm64.sh","cpp_arch":"aarch64-linux-android"}]') }}
     steps:
       - name: Free Disk Space (Ubuntu)
-        uses: jlumbroso/free-disk-space@v1
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
         with:
           tool-cache: false
           android: false
@@ -249,7 +249,7 @@ jobs:
         run: flutter pub get --enforce-lockfile
 
       - name: Setup Android NDK
-        uses: nttld/setup-ndk@v1
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779 # v1
         id: setup-ndk
         with:
           ndk-version: ${{ env.NDK_VERSION }}
